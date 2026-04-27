@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBSCURA — SS26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --red: #c8001a;
+    --gray: #2a2a2a;
+    --muted: #888;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--white);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  }
+  .cursor.hover {
+    width: 40px; height: 40px;
+    background: transparent;
+    border: 1px solid var(--white);
+    mix-blend-mode: difference;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(245,242,237,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.15s ease, top 0.15s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: difference;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.3em;
+    color: var(--white);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    position: relative;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 1px;
+    background: var(--white);
+    transition: width 0.4s ease;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 80px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #111 0%, #000 60%, #1a0005 100%);
+  }
+
+  .hero-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(180px, 30vw, 420px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(245,242,237,0.06);
+    white-space: nowrap;
+    user-select: none;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-tag {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 10vw, 140px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title span { color: var(--red); }
+
+  .hero-sub {
+    margin-top: 32px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    line-height: 2;
+    color: var(--muted);
+    max-width: 340px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 48px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 16px 40px;
+    background: var(--white);
+    color: var(--black);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .btn-primary:hover {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .btn-ghost {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 2px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+
+  .btn-ghost:hover {
+    color: var(--white);
+    border-color: var(--white);
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--red);
+    padding: 12px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    padding: 0 40px;
+  }
+
+  /* GRID SECTION */
+  .collection {
+    padding: 120px 48px;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 64px;
+    border-bottom: 1px solid var(--gray);
+    padding-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 0.1em;
+  }
+
+  .section-count {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 4px;
+  }
+
+  .grid-item {
+    position: relative;
+    overflow: hidden;
+    background: var(--gray);
+    aspect-ratio: 3/4;
+  }
+
+  .grid-item:first-child {
+    grid-row: span 2;
+    aspect-ratio: unset;
+  }
+
+  .grid-item-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s ease;
+  }
+
+  .grid-item:hover .grid-item-bg {
+    transform: scale(1.05);
+  }
+
+  .g1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+  .g2 { background: linear-gradient(135deg, #2d1b1b 0%, #4a1c1c 100%); }
+  .g3 { background: linear-gradient(135deg, #1a2a1a 0%, #0d3d0d 100%); }
+  .g4 { background: linear-gradient(135deg, #2a2a1a 0%, #4a4a1c 100%); }
+  .g5 { background: linear-gradient(135deg, #1a1a1a 0%, #333 100%); }
+
+  .grid-item-label {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    z-index: 2;
+  }
+
+  .item-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.15em;
+    display: block;
+  }
+
+  .item-price {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .item-tag {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1px solid rgba(245,242,237,0.2);
+    backdrop-filter: blur(4px);
+  }
+
+  /* MANIFESTO */
+  .manifesto {
+    padding: 160px 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .manifesto-label {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .manifesto-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  .manifesto-text .dim { color: rgba(245,242,237,0.2); }
+  .manifesto-text .accent { color: var(--red); }
+
+  /* STATS */
+  .stats {
+    border-top: 1px solid var(--gray);
+    border-bottom: 1px solid var(--gray);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .stat {
+    padding: 60px 48px;
+    border-right: 1px solid var(--gray);
+  }
+
+  .stat:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 48px 48px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    border-top: 1px solid var(--gray);
+  }
+
+  .footer-brand .logo { font-size: 24px; }
+  .footer-desc {
+    font-size: 10px;
+    line-height: 2;
+    color: var(--muted);
+    margin-top: 20px;
+    max-width: 260px;
+  }
+
+  .footer-col-title {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li {
+    margin-bottom: 12px;
+  }
+
+  .footer-col ul li a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+
+  .footer-col ul li a:hover { opacity: 1; }
+
+  .footer-bottom {
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    border-top: 1px solid var(--gray);
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<nav>
+  <div class="logo">OBSCURA</div>
+  <ul class="nav-links">
+    <li><a href="#">Collections</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Stores</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-number">26</div>
+  <div class="hero-content">
+    <p class="hero-tag">Spring / Summer 2026</p>
+    <h1 class="hero-title">VOID<br><span>THEORY</span></h1>
+    <p class="hero-sub">A collection built on the tension between absence and presence. Between what is worn and what is felt.</p>
+    <div class="hero-cta">
+      <a href="#" class="btn-primary">Explore Now</a>
+      <a href="#" class="btn-ghost">View Lookbook</a>
+    </div>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">OBSCURA SS26</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">VOID THEORY COLLECTION</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">NOW AVAILABLE</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">PARIS / MILAN / TOKYO</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">OBSCURA SS26</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">VOID THEORY COLLECTION</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">NOW AVAILABLE</span>
+    <span class="ticker-item">·</span>
+    <span class="ticker-item">PARIS / MILAN / TOKYO</span>
+    <span class="ticker-item">·</span>
+  </div>
+</div>
+
+<section class="collection">
+  <div class="section-header reveal">
+    <h2 class="section-title">New Arrivals</h2>
+    <span class="section-count">024 Pieces</span>
+  </div>
+  <div class="grid reveal">
+    <div class="grid-item">
+      <div class="grid-item-bg g1"></div>
+      <span class="item-tag">New</span>
+      <div class="grid-item-label">
+        <span class="item-name">ARCHETYPE JACKET</span>
+        <span class="item-price">$2,850 USD</span>
+      </div>
+    </div>
+    <div class="grid-item">
+      <div class="grid-item-bg g2"></div>
+      <div class="grid-item-label">
+        <span class="item-name">PHANTOM COAT</span>
+        <span class="item-price">$4,100 USD</span>
+      </div>
+    </div>
+    <div class="grid-item">
+      <div class="grid-item-bg g3"></div>
+      <span class="item-tag">Limited</span>
+      <div class="grid-item-label">
+        <span class="item-name">VOID TROUSERS</span>
+        <span class="item-price">$1,200 USD</span>
+      </div>
+    </div>
+    <div class="grid-item">
+      <div class="grid-item-bg g4"></div>
+      <div class="grid-item-label">
+        <span class="item-name">ECHO SHIRT</span>
+        <span class="item-price">$680 USD</span>
+      </div>
+    </div>
+    <div class="grid-item">
+      <div class="grid-item-bg g5"></div>
+      <span class="item-tag">Exclusive</span>
+      <div class="grid-item-label">
+        <span class="item-name">SILENT BOOT</span>
+        <span class="item-price">$1,590 USD</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="manifesto">
+  <p class="manifesto-label reveal">Our Manifesto</p>
+  <h2 class="manifesto-text reveal">
+    <span class="dim">Fashion is not</span> decoration.<br>
+    <span class="accent">It is armor.</span><br>
+    <span class="dim">It is silence.</span><br>
+    It is the body<br>
+    <span class="dim">speaking before</span><br>
+    the mouth opens.
+  </h2>
+</section>
+
+<div class="stats">
+  <div class="stat reveal">
+    <span class="stat-number">024</span>
+    <p class="stat-label">Pieces in Collection</p>
+  </div>
+  <div class="stat reveal">
+    <span class="stat-number">18</span>
+    <p class="stat-label">Years of Heritage</p>
+  </div>
+  <div class="stat reveal">
+    <span class="stat-number">06</span>
+    <p class="stat-label">Global Flagships</p>
+  </div>
+  <div class="stat reveal">
+    <span class="stat-number">∞</span>
+    <p class="stat-label">Iterations of Self</p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">
+    <div class="logo">OBSCURA</div>
+    <p class="footer-desc">Redefining luxury through restraint. Every garment is an exercise in precision, tension, and the beauty of the unspoken.</p>
+  </div>
+  <div class="footer-col">
+    <p class="footer-col-title">Collections</p>
+    <ul>
+      <li><a href="#">SS26 — Void Theory</a></li>
+      <li><a href="#">FW25 — Negative Space</a></li>
+      <li><a href="#">Archive</a></li>
+      <li><a href="#">Accessories</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <p class="footer-col-title">Company</p>
+    <ul>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a href="#">Press</a></li>
+      <li><a href="#">Responsibility</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <p class="footer-col-title">Connect</p>
+    <ul>
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">Newsletter</a></li>
+      <li><a href="#">Stores</a></li>
+      <li><a href="#">Client Services</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <span>© 2026 OBSCURA. All rights reserved.</span>
+  <span>Privacy Policy · Terms · Cookies</span>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let mouseX = 0, mouseY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+    setTimeout(() => {
+      trail.style.left = mouseX + 'px';
+      trail.style.top = mouseY + 'px';
+    }, 80);
+  });
+
+  document.querySelectorAll('a, button, .grid-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
